@@ -1,0 +1,237 @@
+/*
+    ----------------------------------------------------------
+    JOGO DE BATALHA NAVAL - NÍVEL MESTRE
+    ----------------------------------------------------------
+    Autor: João Pedro Emos
+    Descrição:
+        Este programa simula a parte lógica de um jogo de Batalha Naval,
+        com navios posicionados em um tabuleiro 10x10 e a aplicação
+        de habilidades especiais (cone, cruz e octaedro), que afetam
+        áreas específicas do tabuleiro.
+
+    Objetivo:
+        Aplicar os conceitos de:
+            - Matrizes bidimensionais
+            - Loops aninhados
+            - Estruturas condicionais
+        para representar e manipular áreas de efeito dentro do tabuleiro.
+
+    Legenda:
+        0 → Água
+        3 → Navio
+        5 → Área afetada por habilidade especial
+
+    Estrutura:
+        - Inicialização do tabuleiro
+        - Posicionamento dos navios
+        - Criação das matrizes de habilidade
+        - Aplicação das habilidades no tabuleiro
+        - Exibição visual do resultado final
+*/
+
+#include <stdio.h>
+#include <stdlib.h> // para abs()
+
+// Definições fixas do jogo
+#define TAMANHO_TABULEIRO 10
+#define AGUA 0
+#define NAVIO 3
+#define HABILIDADE 5
+
+// Protótipos das funções
+void inicializarTabuleiro(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO]);
+void posicionarNavioHorizontal(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int linha, int coluna, int tamanho);
+void posicionarNavioVertical(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int linha, int coluna, int tamanho);
+void posicionarNavioDiagonalDireita(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int linha, int coluna, int tamanho);
+void posicionarNavioDiagonalEsquerda(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int linha, int coluna, int tamanho);
+
+void criarHabilidadeCone(int habilidade[5][5]);
+void criarHabilidadeCruz(int habilidade[5][5]);
+void criarHabilidadeOctaedro(int habilidade[5][5]);
+void aplicarHabilidadeTabuleiro(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int habilidade[5][5], int centro_linha, int centro_coluna);
+void exibirTabuleiro(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO]);
+
+int main() {
+    // Declaração do tabuleiro principal (10x10)
+    int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO];
+
+    // Matrizes 5x5 que representam as áreas de efeito das habilidades
+    int habilidade_cone[5][5], habilidade_cruz[5][5], habilidade_octaedro[5][5];
+    
+    // 1️⃣ Inicializa todas as posições do tabuleiro como "água"
+    inicializarTabuleiro(tabuleiro);
+    
+    // 2️⃣ Posiciona quatro navios (horizontal, vertical e diagonais)
+    posicionarNavioHorizontal(tabuleiro, 2, 2, 3);
+    posicionarNavioVertical(tabuleiro, 5, 5, 3);
+    posicionarNavioDiagonalDireita(tabuleiro, 1, 1, 3);
+    posicionarNavioDiagonalEsquerda(tabuleiro, 7, 7, 3);
+    
+    // 3️⃣ Cria as três habilidades especiais
+    criarHabilidadeCone(habilidade_cone);
+    criarHabilidadeCruz(habilidade_cruz);
+    criarHabilidadeOctaedro(habilidade_octaedro);
+    
+    // 4️⃣ Aplica as habilidades no tabuleiro (sobreposição com limites verificados)
+    aplicarHabilidadeTabuleiro(tabuleiro, habilidade_cone, 4, 4);
+    aplicarHabilidadeTabuleiro(tabuleiro, habilidade_cruz, 2, 7);
+    aplicarHabilidadeTabuleiro(tabuleiro, habilidade_octaedro, 8, 3);
+    
+    // 5️⃣ Exibe o resultado final
+    exibirTabuleiro(tabuleiro);
+    
+    return 0;
+}
+
+// ----------------------------------------------------------
+// Inicializa todas as posições com valor 0 (água)
+// ----------------------------------------------------------
+void inicializarTabuleiro(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO]) {
+    for (int i = 0; i < TAMANHO_TABULEIRO; i++) {
+        for (int j = 0; j < TAMANHO_TABULEIRO; j++) {
+            tabuleiro[i][j] = AGUA;
+        }
+    }
+}
+
+// ----------------------------------------------------------
+// Posiciona um navio na horizontal
+// ----------------------------------------------------------
+void posicionarNavioHorizontal(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int linha, int coluna, int tamanho) {
+    for (int i = 0; i < tamanho; i++) {
+        // Garante que não ultrapasse o limite do tabuleiro
+        if (coluna + i < TAMANHO_TABULEIRO) {
+            tabuleiro[linha][coluna + i] = NAVIO;
+        }
+    }
+}
+
+// ----------------------------------------------------------
+// Posiciona um navio na vertical
+// ----------------------------------------------------------
+void posicionarNavioVertical(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int linha, int coluna, int tamanho) {
+    for (int i = 0; i < tamanho; i++) {
+        if (linha + i < TAMANHO_TABULEIRO) {
+            tabuleiro[linha + i][coluna] = NAVIO;
+        }
+    }
+}
+
+// ----------------------------------------------------------
+// Posiciona um navio em diagonal para a direita (↘)
+// ----------------------------------------------------------
+void posicionarNavioDiagonalDireita(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int linha, int coluna, int tamanho) {
+    for (int i = 0; i < tamanho; i++) {
+        if (linha + i < TAMANHO_TABULEIRO && coluna + i < TAMANHO_TABULEIRO) {
+            tabuleiro[linha + i][coluna + i] = NAVIO;
+        }
+    }
+}
+
+// ----------------------------------------------------------
+// Posiciona um navio em diagonal para a esquerda (↙)
+// ----------------------------------------------------------
+void posicionarNavioDiagonalEsquerda(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int linha, int coluna, int tamanho) {
+    for (int i = 0; i < tamanho; i++) {
+        if (linha + i < TAMANHO_TABULEIRO && coluna - i >= 0) {
+            tabuleiro[linha + i][coluna - i] = NAVIO;
+        }
+    }
+}
+
+// ----------------------------------------------------------
+// Cria uma matriz 5x5 em formato de cone (expandindo para baixo)
+// ----------------------------------------------------------
+void criarHabilidadeCone(int habilidade[5][5]) {
+    for (int i = 0; i < 5; i++) {
+        for (int j = 0; j < 5; j++) {
+            // Parte superior fina, base larga (formato triangular)
+            if (j >= 2 - i && j <= 2 + i && i <= 2) {
+                habilidade[i][j] = 1; // Área afetada
+            } else {
+                habilidade[i][j] = 0;
+            }
+        }
+    }
+}
+
+// ----------------------------------------------------------
+// Cria uma matriz 5x5 em formato de cruz (+)
+// ----------------------------------------------------------
+void criarHabilidadeCruz(int habilidade[5][5]) {
+    for (int i = 0; i < 5; i++) {
+        for (int j = 0; j < 5; j++) {
+            if (i == 2 || j == 2) {
+                habilidade[i][j] = 1;
+            } else {
+                habilidade[i][j] = 0;
+            }
+        }
+    }
+}
+
+// ----------------------------------------------------------
+// Cria uma matriz 5x5 em formato de octaedro (losango)
+// ----------------------------------------------------------
+void criarHabilidadeOctaedro(int habilidade[5][5]) {
+    for (int i = 0; i < 5; i++) {
+        for (int j = 0; j < 5; j++) {
+            int distancia = abs(i - 2) + abs(j - 2); // Distância Manhattan
+            if (distancia <= 2) {
+                habilidade[i][j] = 1;
+            } else {
+                habilidade[i][j] = 0;
+            }
+        }
+    }
+}
+
+// ----------------------------------------------------------
+// Aplica a habilidade no tabuleiro com base em uma matriz 5x5
+// A matriz é centralizada na posição (centro_linha, centro_coluna)
+// ----------------------------------------------------------
+void aplicarHabilidadeTabuleiro(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int habilidade[5][5], int centro_linha, int centro_coluna) {
+    for (int i = 0; i < 5; i++) {
+        for (int j = 0; j < 5; j++) {
+            // Calcula a posição correspondente no tabuleiro
+            int tab_linha = centro_linha - 2 + i;
+            int tab_coluna = centro_coluna - 2 + j;
+            
+            // Verifica se está dentro dos limites do tabuleiro
+            if (tab_linha >= 0 && tab_linha < TAMANHO_TABULEIRO &&
+                tab_coluna >= 0 && tab_coluna < TAMANHO_TABULEIRO &&
+                habilidade[i][j] == 1) {
+                tabuleiro[tab_linha][tab_coluna] = HABILIDADE;
+            }
+        }
+    }
+}
+
+// ----------------------------------------------------------
+// Exibe o tabuleiro no console com legenda visual
+// ----------------------------------------------------------
+void exibirTabuleiro(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO]) {
+    printf("\n======= TABULEIRO FINAL =======\n\n  ");
+    
+    // Cabeçalho de colunas
+    for (int j = 0; j < TAMANHO_TABULEIRO; j++) {
+        printf("%2d", j);
+    }
+    printf("\n");
+    
+    // Exibição linha por linha
+    for (int i = 0; i < TAMANHO_TABULEIRO; i++) {
+        printf("%2d ", i); // índice da linha
+        for (int j = 0; j < TAMANHO_TABULEIRO; j++) {
+            if (tabuleiro[i][j] == AGUA) {
+                printf(" .");
+            } else if (tabuleiro[i][j] == NAVIO) {
+                printf(" N");
+            } else if (tabuleiro[i][j] == HABILIDADE) {
+                printf(" H");
+            }
+        }
+        printf("\n");
+    }
+    printf("\nLegenda: . = Água | N = Navio | H = Habilidade\n");
+}
